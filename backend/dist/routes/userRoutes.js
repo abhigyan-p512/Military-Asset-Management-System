@@ -1,0 +1,13 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const userController_1 = require("../controllers/userController");
+const auth_1 = require("../middleware/auth");
+const rbac_1 = require("../middleware/rbac");
+const User_1 = require("../models/User");
+const router = (0, express_1.Router)();
+const userController = new userController_1.UserController();
+router.get('/', auth_1.authenticate, (0, rbac_1.requireRole)(User_1.UserRole.ADMIN), userController.getUsers.bind(userController));
+router.get('/commanders', auth_1.authenticate, (0, rbac_1.requireRole)(User_1.UserRole.ADMIN), userController.getBaseCommanders.bind(userController));
+router.get('/:id', auth_1.authenticate, (0, rbac_1.requireRole)(User_1.UserRole.ADMIN), userController.getUserById.bind(userController));
+exports.default = router;

@@ -1,0 +1,18 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const baseController_1 = require("../controllers/baseController");
+const auth_1 = require("../middleware/auth");
+const rbac_1 = require("../middleware/rbac");
+const User_1 = require("../models/User");
+const audit_1 = require("../middleware/audit");
+const AuditLog_1 = require("../models/AuditLog");
+const router = (0, express_1.Router)();
+const baseController = new baseController_1.BaseController();
+router.get('/', auth_1.authenticate, baseController.getBases.bind(baseController));
+router.get('/:id', auth_1.authenticate, baseController.getBaseById.bind(baseController));
+router.post('/', auth_1.authenticate, (0, rbac_1.requireRole)(User_1.UserRole.ADMIN), (0, audit_1.auditLog)(AuditLog_1.ActionType.CREATE, AuditLog_1.EntityType.BASE), baseController.createBase.bind(baseController));
+router.put('/:id', auth_1.authenticate, (0, rbac_1.requireRole)(User_1.UserRole.ADMIN), (0, audit_1.auditLog)(AuditLog_1.ActionType.UPDATE, AuditLog_1.EntityType.BASE), baseController.updateBase.bind(baseController));
+router.post('/:baseId/commander', auth_1.authenticate, (0, rbac_1.requireRole)(User_1.UserRole.ADMIN), (0, audit_1.auditLog)(AuditLog_1.ActionType.UPDATE, AuditLog_1.EntityType.BASE), baseController.assignCommander.bind(baseController));
+router.delete('/:baseId/commander/:userId', auth_1.authenticate, (0, rbac_1.requireRole)(User_1.UserRole.ADMIN), (0, audit_1.auditLog)(AuditLog_1.ActionType.UPDATE, AuditLog_1.EntityType.BASE), baseController.removeCommander.bind(baseController));
+exports.default = router;

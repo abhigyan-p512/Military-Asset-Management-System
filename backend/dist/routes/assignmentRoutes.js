@@ -1,0 +1,13 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const assignmentController_1 = require("../controllers/assignmentController");
+const auth_1 = require("../middleware/auth");
+const audit_1 = require("../middleware/audit");
+const AuditLog_1 = require("../models/AuditLog");
+const router = (0, express_1.Router)();
+const assignmentController = new assignmentController_1.AssignmentController();
+router.post('/', auth_1.authenticate, (0, audit_1.auditLog)(AuditLog_1.ActionType.ASSIGN, AuditLog_1.EntityType.ASSIGNMENT), assignmentController.createAssignment.bind(assignmentController));
+router.get('/', auth_1.authenticate, assignmentController.getAssignments.bind(assignmentController));
+router.patch('/:id/return', auth_1.authenticate, (0, audit_1.auditLog)(AuditLog_1.ActionType.UPDATE, AuditLog_1.EntityType.ASSIGNMENT), assignmentController.returnAssignment.bind(assignmentController));
+exports.default = router;

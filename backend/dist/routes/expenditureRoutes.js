@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const expenditureController_1 = require("../controllers/expenditureController");
+const auth_1 = require("../middleware/auth");
+const audit_1 = require("../middleware/audit");
+const AuditLog_1 = require("../models/AuditLog");
+const router = (0, express_1.Router)();
+const expenditureController = new expenditureController_1.ExpenditureController();
+router.post('/', auth_1.authenticate, (0, audit_1.auditLog)(AuditLog_1.ActionType.EXPEND, AuditLog_1.EntityType.EXPENDITURE), expenditureController.createExpenditure.bind(expenditureController));
+router.get('/', auth_1.authenticate, expenditureController.getExpenditures.bind(expenditureController));
+exports.default = router;

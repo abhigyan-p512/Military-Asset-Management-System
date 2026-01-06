@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const transferController_1 = require("../controllers/transferController");
+const auth_1 = require("../middleware/auth");
+const rbac_1 = require("../middleware/rbac");
+const audit_1 = require("../middleware/audit");
+const AuditLog_1 = require("../models/AuditLog");
+const router = (0, express_1.Router)();
+const transferController = new transferController_1.TransferController();
+router.post('/', auth_1.authenticate, rbac_1.canManageTransfers, (0, audit_1.auditLog)(AuditLog_1.ActionType.TRANSFER, AuditLog_1.EntityType.TRANSFER), transferController.createTransfer.bind(transferController));
+router.patch('/:id/complete', auth_1.authenticate, rbac_1.canManageTransfers, (0, audit_1.auditLog)(AuditLog_1.ActionType.UPDATE, AuditLog_1.EntityType.TRANSFER), transferController.completeTransfer.bind(transferController));
+router.get('/', auth_1.authenticate, transferController.getTransfers.bind(transferController));
+router.get('/:id', auth_1.authenticate, transferController.getTransferById.bind(transferController));
+exports.default = router;

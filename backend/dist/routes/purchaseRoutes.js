@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const purchaseController_1 = require("../controllers/purchaseController");
+const auth_1 = require("../middleware/auth");
+const rbac_1 = require("../middleware/rbac");
+const audit_1 = require("../middleware/audit");
+const AuditLog_1 = require("../models/AuditLog");
+const router = (0, express_1.Router)();
+const purchaseController = new purchaseController_1.PurchaseController();
+router.post('/', auth_1.authenticate, rbac_1.canManagePurchases, (0, audit_1.auditLog)(AuditLog_1.ActionType.PURCHASE, AuditLog_1.EntityType.PURCHASE), purchaseController.createPurchase.bind(purchaseController));
+router.get('/', auth_1.authenticate, purchaseController.getPurchases.bind(purchaseController));
+router.get('/:id', auth_1.authenticate, purchaseController.getPurchaseById.bind(purchaseController));
+exports.default = router;
